@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Secure Data Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #04080c;
+      --surface: rgba(13, 17, 23, 0.7);
+      --surface2: rgba(22, 27, 34, 0.8);
+      --surface3: rgba(33, 38, 45, 0.9);
+      --border: rgba(48, 54, 61, 0.5);
+      --accent: #00ff9d;
+      --accent2: #0080ff;
+      --critical: #ff2d55;
+      --high: #ff6b35;
+      --medium: #ffb800;
+      --low: #4cd964;
+      --safe: #34c759;
+      --text: #e6edf3;
+      --text2: #8b949e;
+      --text3: #484f58;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+      --glow: 0 0 20px rgba(0,255,157,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Cyber Background ── */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      background: #04080c;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    #matrixCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.9;
+      transition: transform 0.2s ease-out;
+    }
+
+    .hacker-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 85vh;
+      background: url('assets/hacker.png') no-repeat center bottom;
+      background-size: contain;
+      opacity: 1;
+      filter: drop-shadow(0 0 50px rgba(0, 255, 157, 0.3));
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.2s ease-out;
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 255, 157, 0.02) 50%,
+        transparent 100%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 10000;
+      opacity: 0.3;
+      animation: scanline 10s linear infinite;
+    }
+
+    @keyframes scanline {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(100%); }
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(4, 8, 12, 0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-green { background: rgba(0,255,157,0.1); color: var(--accent); border: 1px solid rgba(0,255,157,0.2); }
+    .badge-blue { background: rgba(0,128,255,0.1); color: var(--accent2); border: 1px solid rgba(0,128,255,0.2); }
+    .badge-ai { background: rgba(138,43,226,0.15); color: #c77dff; border: 1px solid rgba(138,43,226,0.3); }
+
+    /* ── Main Layout ── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 32px;
+    }
+
+    /* ── Panel ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .panel-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── Input Section ── */
+    .input-section { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    .input-type-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active {
+      background: rgba(0,255,157,0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: none;
+    }
+
+    .drop-zone.visible { display: block; }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(0,255,157,0.04);
+    }
+
+    .drop-zone-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    .drop-zone p { color: var(--text2); font-size: 12px; }
+    .drop-zone p strong { color: var(--accent); }
+
+    #fileInput { display: none; }
+
+    .file-preview {
+      display: none;
+      padding: 10px 14px;
+      background: rgba(0,255,157,0.05);
+      border: 1px solid rgba(0,255,157,0.2);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-preview.visible { display: flex; }
+
+    .file-preview-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .btn-remove:hover { color: var(--critical); }
+
+    /* Textarea */
+    .input-textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .input-textarea:focus { border-color: var(--accent); }
+    .input-textarea::placeholder { color: var(--text3); }
+
+    /* Options */
+    .options-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .toggle-option input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Analyze Button */
+    .btn-analyze {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #00cc7a, #0066cc);
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-analyze:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,255,157,0.3); }
+    .btn-analyze:active { transform: translateY(0); }
+    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-analyze .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-analyze.loading .btn-text { display: none; }
+    .btn-analyze.loading .spinner { display: block; }
+
+    /* ── Results Panel ── */
+    .results-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 400px;
+      color: var(--text3);
+      gap: 12px;
+    }
+
+    .results-empty .icon { font-size: 3rem; opacity: 0.4; }
+    .results-empty p { font-size: 13px; }
+
+    .results-content { padding: 20px; display: none; flex-direction: column; gap: 20px; }
+    .results-content.visible { display: flex; }
+
+    /* Risk Score Banner */
+    .risk-banner {
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid;
+    }
+
+    .risk-banner.safe { background: rgba(52,199,89,0.08); border-color: rgba(52,199,89,0.3); }
+    .risk-banner.low { background: rgba(76,217,100,0.08); border-color: rgba(76,217,100,0.3); }
+    .risk-banner.medium { background: rgba(255,184,0,0.08); border-color: rgba(255,184,0,0.3); }
+    .risk-banner.high { background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.3); }
+    .risk-banner.critical { background: rgba(255,45,85,0.08); border-color: rgba(255,45,85,0.4); animation: criticalPulse 1.5s ease-in-out infinite; }
+
+    @keyframes criticalPulse {
+      0%, 100% { box-shadow: none; }
+      50% { box-shadow: 0 0 20px rgba(255,45,85,0.2); }
+    }
+
+    .risk-label { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .risk-score-badge { font-size: 1.8rem; font-weight: 700; font-family: var(--font-display); }
+
+    /* Summary */
+    .summary-box {
+      padding: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .summary-box strong { color: var(--text); display: block; margin-bottom: 6px; }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-value { font-size: 1.4rem; font-weight: 700; font-family: var(--font-display); }
+    .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+    /* Risk Breakdown */
+    .breakdown-row { display: flex; gap: 8px; }
+
+    .breakdown-item {
+      flex: 1;
+      padding: 8px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid;
+    }
+
+    .breakdown-item.critical { background: rgba(255,45,85,0.08); border-color: rgba(255,45,85,0.3); color: var(--critical); }
+    .breakdown-item.high { background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.3); color: var(--high); }
+    .breakdown-item.medium { background: rgba(255,184,0,0.08); border-color: rgba(255,184,0,0.3); color: var(--medium); }
+    .breakdown-item.low { background: rgba(76,217,100,0.08); border-color: rgba(76,217,100,0.3); color: var(--low); }
+
+    .breakdown-item .bd-count { font-size: 1.3rem; font-weight: 700; font-family: var(--font-display); }
+    .breakdown-item .bd-label { font-size: 10px; opacity: 0.8; text-transform: uppercase; }
+
+    /* Section Headers */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 8px;
+    }
+
+    /* Findings List */
+    .findings-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+
+    .finding-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11px;
+      transition: border-color 0.2s;
+    }
+
+    .finding-item:hover { border-color: var(--accent); }
+
+    .finding-risk {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .finding-risk.critical { background: rgba(255,45,85,0.2); color: var(--critical); }
+    .finding-risk.high { background: rgba(255,107,53,0.2); color: var(--high); }
+    .finding-risk.medium { background: rgba(255,184,0,0.2); color: var(--medium); }
+    .finding-risk.low { background: rgba(76,217,100,0.2); color: var(--low); }
+
+    .finding-info { flex: 1; }
+    .finding-type { color: var(--text); font-weight: 600; text-transform: capitalize; }
+    .finding-desc { color: var(--text2); margin-top: 2px; font-size: 10px; }
+    .finding-value { color: var(--accent); font-size: 10px; margin-top: 2px; font-family: var(--font-mono); word-break: break-all; }
+    .finding-line { color: var(--text3); font-size: 10px; white-space: nowrap; }
+
+    /* Insights */
+    .insights-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .insight-item {
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* Recommendations */
+    .rec-item {
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* Compliance Tags */
+    .compliance-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .compliance-tag {
+      padding: 4px 10px;
+      background: rgba(255,184,0,0.1);
+      border: 1px solid rgba(255,184,0,0.3);
+      border-radius: 4px;
+      font-size: 10px;
+      color: var(--medium);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* Log Viewer */
+    .log-viewer {
+      background: #0a0e13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 300px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .log-viewer-header {
+      padding: 8px 14px;
+      background: var(--surface3);
+      border-bottom: 1px solid var(--border);
+      color: var(--text3);
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .log-line {
+      display: flex;
+      padding: 3px 0;
+    }
+
+    .log-line:hover { background: rgba(255,255,255,0.03); }
+
+    .log-line.highlighted-critical { background: rgba(255,45,85,0.08); border-left: 3px solid var(--critical); }
+    .log-line.highlighted-high { background: rgba(255,107,53,0.07); border-left: 3px solid var(--high); }
+    .log-line.highlighted-medium { background: rgba(255,184,0,0.07); border-left: 3px solid var(--medium); }
+    .log-line.highlighted-low { background: rgba(76,217,100,0.05); border-left: 3px solid var(--low); }
+
+    .log-num {
+      min-width: 50px;
+      padding: 0 10px;
+      color: var(--text3);
+      text-align: right;
+      border-right: 1px solid var(--border);
+      user-select: none;
+      line-height: 1.8;
+    }
+
+    .log-text { padding: 0 10px; color: var(--text2); line-height: 1.8; word-break: break-all; flex: 1; }
+
+    /* Action Banner */
+    .action-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .action-banner.blocked { background: rgba(255,45,85,0.1); border: 1px solid rgba(255,45,85,0.3); color: var(--critical); }
+    .action-banner.masked { background: rgba(0,128,255,0.1); border: 1px solid rgba(0,128,255,0.2); color: var(--accent2); }
+    .action-banner.allowed { background: rgba(52,199,89,0.1); border: 1px solid rgba(52,199,89,0.3); color: var(--safe); }
+
+    /* Meta */
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      font-size: 10px;
+      color: var(--text3);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 16px; }
+      header { padding: 14px 16px; }
+    }
+
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      backdrop-filter: none;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      padding: 40px;
+      border-radius: 20px;
+      width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 20px rgba(0,255,157,0.05);
+      backdrop-filter: blur(15px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scanline-top 3s linear infinite;
+    }
+
+    @keyframes scanline-top {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      color: var(--text3);
+      font-size: 12px;
+      margin-bottom: 30px;
+    }
+
+    .login-input-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .login-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text2);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      outline: none;
+    }
+
+    .login-input:focus { border-color: var(--accent); }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .login-error {
+      color: var(--critical);
+      font-size: 12px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    /* Auth State */
+    body.unauthenticated main, 
+    body.unauthenticated header,
+    body.unauthenticated .hacker-silhouette {
+      display: none;
+    }
+  </style>
+</head>
+<body class="unauthenticated">
+
+<div class="cyber-bg">
+  <canvas id="matrixCanvas"></canvas>
+  <div class="hacker-silhouette"></div>
+</div>
+<div class="scanline"></div>
+
+<!-- ── Login Overlay ── -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="logo-icon" style="margin: 0 auto 20px; width: 48px; height: 48px; font-size: 24px;">🛡️</div>
+    <div class="login-title">Platform Access</div>
+    <div class="login-subtitle">AI Secure Data Intelligence Platform</div>
+    
+    <div class="login-input-group">
+      <label class="login-label">Username</label>
+      <input type="text" id="loginUser" class="login-input" placeholder="Enter username" />
+    </div>
+    
+    <div class="login-input-group">
+      <label class="login-label">Password</label>
+      <input type="password" id="loginPass" class="login-input" placeholder="Enter password" />
+    </div>
+
+    <button class="btn-login" id="loginBtn">Authorize Session</button>
+    <div class="login-error" id="loginError">Invalid credentials. Access denied.</div>
+  </div>
+</div>
+
+<!-- ── Invite/Onboarding Overlay ── -->
+<div class="login-overlay" id="inviteOverlay" style="display: none;">
+  <div class="login-card">
+    <div class="logo-icon" style="margin: 0 auto 20px; width: 48px; height: 48px; font-size: 24px;">🎉</div>
+    <div class="login-title">Welcome!</div>
+    <div class="login-subtitle">Complete your account setup for <span id="inviteEmailText" style="color: var(--accent);">user@example.com</span></div>
+    
+    <div class="login-input-group">
+      <label class="login-label">Set Username</label>
+      <input type="text" id="inviteUsername" class="login-input" placeholder="Choose a username" />
+    </div>
+    
+    <div class="login-input-group">
+      <label class="login-label">Set Password</label>
+      <input type="password" id="invitePassword" class="login-input" placeholder="Min 8 characters" />
+    </div>
+
+    <div class="login-input-group">
+      <label class="login-label">Role Assigned</label>
+      <input type="text" id="inviteRoleDisplay" class="login-input" readonly style="background: var(--surface); color: var(--text3);" />
+    </div>
+
+    <button class="btn-login" id="btnAcceptInvite">Create Account</button>
+    <div class="login-error" id="inviteError">Something went wrong.</div>
+  </div>
+</div>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">AI<span>Secure</span> Intelligence</div>
+  </div>
+  <div class="header-badges">
+    <button class="tab-btn active" id="tabScanner">Scanner</button>
+    <button class="tab-btn" id="tabDashboard" style="display:none;">Auditor Dashboard</button>
+    <span class="badge badge-green" id="userRoleBadge" style="margin-left: 10px;">Guest</span>
+    <span class="badge badge-ai" id="userNameBadge">Not Logged In</span>
+    <button class="tab-btn" id="logoutBtn" style="margin-left: 10px; padding: 4px 10px;">Logout</button>
+  </div>
+</header>
+
+<!-- ── Main ── -->
+<main id="scannerView">
+
+  <!-- LEFT: Input Panel -->
+  <div style="display:flex; flex-direction:column; gap:20px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot"></div>
+        <span class="panel-title">Input Configuration</span>
+      </div>
+
+      <div class="input-section">
+
+        <!-- Input Type Tabs -->
+        <div>
+          <div class="section-title">Input Type</div>
+          <div class="input-type-tabs">
+            <button class="tab-btn active" data-type="log">📋 Log File</button>
+            <button class="tab-btn" data-type="text">📝 Text</button>
+            <button class="tab-btn" data-type="file">📁 File Upload</button>
+            <button class="tab-btn" data-type="sql">🗄️ SQL</button>
+            <button class="tab-btn" data-type="chat">💬 Chat</button>
+          </div>
+        </div>
+
+        <!-- File Drop Zone (for file/log type) -->
+        <div class="drop-zone visible" id="dropZone">
+          <div class="drop-zone-icon">📂</div>
+          <p><strong>Drop file here</strong> or click to browse</p>
+          <p style="margin-top:6px;">Supports: .log · .txt · .pdf · .doc · .docx · .csv</p>
+          <input type="file" id="fileInput" accept=".log,.txt,.pdf,.doc,.docx,.csv" />
+        </div>
+
+        <div class="file-preview" id="filePreview">
+          <span>📄</span>
+          <span class="file-preview-name" id="fileName"></span>
+          <button class="btn-remove" id="removeFile">✕</button>
+        </div>
+
+        <!-- Text Area -->
+        <textarea
+          class="input-textarea"
+          id="contentInput"
+          placeholder="Paste log content, text, SQL query, or chat messages here...&#10;&#10;Example:&#10;2026-03-10 10:00:01 INFO User login activity detected&#10;ERROR NullPointerException at service.java:45"
+        ></textarea>
+
+        <!-- Options -->
+        <div>
+          <div class="section-title">Analysis Options</div>
+          <div class="options-row">
+            <label class="toggle-option">
+              <input type="checkbox" id="optMask" checked />
+              Mask sensitive values
+            </label>
+            <label class="toggle-option">
+              <input type="checkbox" id="optBlock" />
+              Block high-risk content
+            </label>
+            <label class="toggle-option">
+              <input type="checkbox" id="optLogAnalysis" checked />
+              Deep log analysis
+            </label>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="btn-analyze" id="analyzeBtn">
+          <span class="btn-text">⚡ Analyze Now</span>
+          <div class="spinner"></div>
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Results Panel -->
+  <div class="panel" style="overflow-y:auto; max-height:calc(100vh - 120px);">
+    <div class="panel-header">
+      <div class="panel-dot" style="background:var(--accent2); box-shadow:0 0 8px var(--accent2);"></div>
+      <span class="panel-title">Analysis Results</span>
+      <button id="downloadBtn" class="tab-btn" style="margin-left: 12px; display: none; padding: 4px 10px; font-size: 10px;">📥 Download Report</button>
+      <span id="requestIdBadge" style="margin-left:auto; font-size:10px; color:var(--text3); font-family:var(--font-mono);"></span>
+    </div>
+
+    <!-- Empty state -->
+    <div class="results-empty" id="emptyState">
+      <div class="icon">🔍</div>
+      <p>Run an analysis to see results</p>
+      <p style="font-size:11px; color:var(--text3);">Supports log files, text, SQL, and file uploads</p>
+    </div>
+
+    <!-- Results -->
+    <div class="results-content" id="resultsContent">
+
+      <!-- Action Banner -->
+      <div id="actionBanner" class="action-banner allowed" style="display:none;"></div>
+
+      <!-- Risk Banner -->
+      <div id="riskBanner" class="risk-banner safe">
+        <div>
+          <div class="risk-label" id="riskLevelText">SAFE</div>
+          <div style="font-size:11px; color:var(--text2); margin-top:4px;" id="contentTypeText">—</div>
+        </div>
+        <div class="risk-score-badge" id="riskScoreText">0</div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-box">
+        <strong>📊 AI Summary</strong>
+        <span id="summaryText">—</span>
+      </div>
+
+      <!-- Stats -->
+      <div>
+        <div class="section-title">Log Statistics</div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="statLines">—</div>
+            <div class="stat-label">Total Lines</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" style="color:var(--critical)" id="statErrors">—</div>
+            <div class="stat-label">Errors</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" style="color:var(--medium)" id="statWarnings">—</div>
+            <div class="stat-label">Warnings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent)" id="statFindings">—</div>
+            <div class="stat-label">Findings</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Visualizer -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="stat-card" style="padding: 15px;">
+          <div class="section-title" style="margin-bottom: 15px;">Risk Profile</div>
+          <div style="height: 180px; display: flex; align-items: center; justify-content: center;">
+            <canvas id="riskChart"></canvas>
+          </div>
+        </div>
+        <div class="stat-card" style="padding: 15px;">
+          <div class="section-title" style="margin-bottom: 15px;">Log Distribution</div>
+          <div style="height: 180px; display: flex; align-items: center; justify-content: center;">
+            <canvas id="levelChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Breakdown (Numeric) -->
+      <div>
+        <div class="section-title">Risk Breakdown</div>
+        <div class="breakdown-row">
+          <div class="breakdown-item critical">
+            <div class="bd-count" id="bdCritical">0</div>
+            <div class="bd-label">Critical</div>
+          </div>
+          <div class="breakdown-item high">
+            <div class="bd-count" id="bdHigh">0</div>
+            <div class="bd-label">High</div>
+          </div>
+          <div class="breakdown-item medium">
+            <div class="bd-count" id="bdMedium">0</div>
+            <div class="bd-label">Medium</div>
+          </div>
+          <div class="breakdown-item low">
+            <div class="bd-count" id="bdLow">0</div>
+            <div class="bd-label">Low</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Findings -->
+      <div id="findingsSection">
+        <div class="section-title">Security Findings</div>
+        <div class="findings-list" id="findingsList"></div>
+      </div>
+
+      <!-- Log Viewer -->
+      <div id="logViewerSection" style="display:none;">
+        <div class="section-title">Log Viewer (Highlighted)</div>
+        <div class="log-viewer">
+          <div class="log-viewer-header">
+            <span>🔴</span> Highlighted lines contain security findings
+          </div>
+          <div id="logViewerContent"></div>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div id="insightsSection">
+        <div class="section-title">Security Insights</div>
+        <div class="insights-list" id="insightsList"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div id="recsSection" style="display:none;">
+        <div class="section-title">Recommendations</div>
+        <div id="recsList"></div>
+      </div>
+
+      <!-- Compliance -->
+      <div id="complianceSection" style="display:none;">
+        <div class="section-title">Compliance Flags</div>
+        <div class="compliance-tags" id="complianceTags"></div>
+      </div>
+
+      <!-- Meta -->
+      <div class="meta-row" id="metaRow">
+        <span>⏱ <span id="metaTime">—</span></span>
+        <span>🤖 <span id="metaAI">—</span></span>
+        <span>📅 <span id="metaDate">—</span></span>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Auditor Dashboard View ── -->
+<main id="dashboardView" style="display: none; padding-top: 20px;">
+  <div class="container">
+    <!-- Stats Row -->
+    <div class="stats-row" id="dashboardStats" style="margin-bottom: 30px;">
+      <div class="stat-card">
+        <div class="stat-label">Total Analyses</div>
+        <div class="stat-value" id="statsTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Blocked (High Risk)</div>
+        <div class="stat-value" id="statsBlocked" style="color: var(--critical);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Critical Risks</div>
+        <div class="stat-value" id="statsCritical" style="color: var(--high);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Users</div>
+        <div class="stat-value" id="statsUsers">0</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Analysis Reports Viewer -->
+      <div class="panel" style="grid-column: span 8;">
+        <div class="panel-header">
+          <span class="panel-title">📄 Analysis Reports Viewer</span>
+          <div style="margin-left: auto; display: flex; gap: 8px;">
+            <input type="text" id="dbSearch" class="login-input" placeholder="Search reports..." style="width: 150px; padding: 4px 8px; font-size: 11px;" />
+            <button class="tab-btn" id="btnRefreshReports" style="padding: 4px 8px; font-size: 10px;">🔄 Refresh</button>
+            <button class="tab-btn" id="btnInviteUserUI" style="padding: 4px 8px; font-size: 10px; background: var(--accent2);">➕ Invite User</button>
+            <button class="tab-btn" id="btnExportCSV" style="padding: 4px 8px; font-size: 10px; background: var(--secondary);">📥 Export CSV</button>
+          </div>
+        </div>
+        <div id="inviteForm" style="display:none; padding: 15px; border-bottom: 1px solid var(--border); background: var(--surface2);">
+          <div style="display:flex; gap: 10px; align-items: flex-end;">
+            <div style="flex:1;">
+               <label class="login-label">User Email</label>
+               <input type="email" id="inviteEmail" class="login-input" style="padding: 8px 12px;" placeholder="colleague@company.com" />
+            </div>
+            <div style="width: 120px;">
+               <label class="login-label">Role</label>
+               <select id="inviteRole" class="login-input" style="padding: 8px 12px; height: 38px;">
+                 <option value="AUDITOR">AUDITOR</option>
+                 <option value="ADMIN">ADMIN</option>
+               </select>
+            </div>
+            <button class="btn-login" id="btnSendInvite" style="width: 100px; padding: 8px;">Send</button>
+            <button class="tab-btn" id="btnCancelInvite" style="padding: 8px;">Cancel</button>
+          </div>
+          <div id="inviteMsg" style="margin-top: 10px; font-size: 11px;"></div>
+        </div>
+        <div class="panel-content" style="padding: 0; max-height: 500px; overflow-y: auto;">
+          <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead style="position: sticky; top: 0; background: var(--surface2); z-index: 10;">
+              <tr>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">Date</th>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">User</th>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">Type</th>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">Risk</th>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">Score</th>
+                <th style="padding: 12px; text-align: left; color: var(--text3);">Status</th>
+                <th style="padding: 12px; text-align: right; color: var(--text3);">Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Activity Logs / Audit Trail -->
+      <div class="panel" style="grid-column: span 4;">
+        <div class="panel-header">
+          <span class="panel-title">🕒 Audit Trail</span>
+        </div>
+        <div class="panel-content" style="padding: 0; max-height: 500px; overflow-y: auto;">
+          <div id="auditTrailList" style="display: flex; flex-direction: column;">
+            <!-- Dynamic logs -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── 3D Matrix Rain ────────────────────────────────────────────────────────
+  const canvas = document.getElementById('matrixCanvas');
+  const ctx = canvas.getContext('2d');
+  const silhouette = document.querySelector('.hacker-silhouette');
+
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  const characters = "0101011010010110101010110010101101";
+  const fontSize = 14;
+  const columns = Math.ceil(width / fontSize);
+
+  // Initialize drops with distance (depth)
+  const drops = [];
+  for (let i = 0; i < columns; i++) {
+    drops[i] = {
+      x: i * fontSize,
+      y: Math.random() * -height,
+      speed: 1 + Math.random() * 4,
+      size: 8 + Math.random() * 12,
+      opacity: 0.1 + Math.random() * 0.5,
+      z: Math.random() // Depth factor
+    };
+  }
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(4, 8, 12, 0.15)';
+    ctx.fillRect(0, 0, width, height);
+
+    drops.forEach(drop => {
+      const char = characters.charAt(Math.floor(Math.random() * characters.length));
+      
+      // Depth simulation
+      const scale = 0.5 + drop.z * 0.8;
+      ctx.font = `${drop.size * scale}px monospace`;
+      ctx.fillStyle = `rgba(0, 255, 157, ${drop.opacity * scale})`;
+      
+      ctx.fillText(char, drop.x, drop.y);
+
+      drop.y += drop.speed * scale;
+
+      if (drop.y > height) {
+        drop.y = Math.random() * -100;
+        drop.opacity = 0.1 + Math.random() * 0.5;
+      }
+    });
+
+    requestAnimationFrame(drawMatrix);
+  }
+
+  // ── 3D Movement Parallax ──────────────────────────────────────────────────
+  document.addEventListener('mousemove', (e) => {
+    const moveX = (e.clientX - width / 2) / 40;
+    const moveY = (e.clientY - height / 2) / 40;
+    
+    canvas.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+    if (silhouette) {
+      silhouette.style.transform = `translateX(calc(-50% + ${-moveX / 2}px)) translateY(${-moveY / 3}px)`;
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  drawMatrix();
+
+  // ── Auth ──────────────────────────────────────────────────────────────────
+  let currentUser = JSON.parse(localStorage.getItem('user')) || null;
+  let authToken = localStorage.getItem('token') || null;
+
+  if (authToken) {
+    document.body.classList.remove('unauthenticated');
+    updateAuthUI();
+  }
+
+  function updateAuthUI() {
+    if (currentUser) {
+      document.getElementById('userNameBadge').textContent = currentUser.username;
+      document.getElementById('userRoleBadge').textContent = currentUser.role;
+      
+      // Show Dashboard tab for ADMIN/AUDITOR
+      if (currentUser.role === 'ADMIN' || currentUser.role === 'AUDITOR') {
+        document.getElementById('tabDashboard').style.display = 'inline-block';
+      }
+
+      // Disable Analyze button for Auditors
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      if (currentUser.role === 'AUDITOR') {
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<span class="btn-text">🔒 ADMIN ONLY</span>';
+        analyzeBtn.style.opacity = '0.6';
+      } else {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '<span class="btn-text">⚡ Analyze Now</span>';
+        analyzeBtn.style.opacity = '1';
+      }
+
+      // Hide Invite button for non-admins
+      const inviteBtn = document.getElementById('btnInviteUserUI');
+      if (inviteBtn) {
+        inviteBtn.style.display = currentUser.role === 'ADMIN' ? 'inline-block' : 'none';
+      }
+      // Ensure invite form is closed if role changes
+      const inviteForm = document.getElementById('inviteForm');
+      if (inviteForm) inviteForm.style.display = 'none';
+    }
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const username = document.getElementById('loginUser').value;
+    const password = document.getElementById('loginPass').value;
+    const errorEl = document.getElementById('loginError');
+
+    try {
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await resp.json();
+      if (resp.ok) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        authToken = data.token;
+        currentUser = data.user;
+        
+        document.body.classList.remove('unauthenticated');
+        document.getElementById('loginOverlay').style.display = 'none';
+        updateAuthUI();
+      } else {
+        errorEl.textContent = data.error || 'Login failed';
+        errorEl.style.display = 'block';
+      }
+    } catch (err) {
+      errorEl.textContent = 'Server unreachable';
+      errorEl.style.display = 'block';
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.reload();
+  });
+
+  // ── Tab Switching ────────────────────────────────────────────────────────
+  document.getElementById('tabScanner').addEventListener('click', () => {
+    document.getElementById('tabScanner').classList.add('active');
+    document.getElementById('tabDashboard').classList.remove('active');
+    document.getElementById('scannerView').style.display = 'block';
+    document.getElementById('dashboardView').style.display = 'none';
+  });
+
+  document.getElementById('tabDashboard').addEventListener('click', () => {
+    document.getElementById('tabDashboard').classList.add('active');
+    document.getElementById('tabScanner').classList.remove('active');
+    document.getElementById('dashboardView').style.display = 'block';
+    document.getElementById('scannerView').style.display = 'none';
+    refreshDashboard();
+  });
+
+  // ── Dashboard Data ────────────────────────────────────────────────────────
+  async function refreshDashboard() {
+    try {
+      const headers = { 'Authorization': `Bearer ${authToken}` };
+      
+      // Fetch Stats
+      const statsResp = await fetch('/api/stats', { headers });
+      const stats = await statsResp.json();
+      document.getElementById('statsTotal').textContent = stats.totalAnalyses;
+      document.getElementById('statsBlocked').textContent = stats.blockedAnalyses;
+      document.getElementById('statsCritical').textContent = stats.criticalRisks;
+      document.getElementById('statsUsers').textContent = stats.uniqueUsers;
+
+      // Fetch Reports
+      const reportsResp = await fetch('/api/analyses', { headers });
+      const reports = await reportsResp.json();
+      renderReportsTable(reports);
+
+      // Fetch Audit Trail
+      const auditResp = await fetch('/api/audit-trail', { headers });
+      const auditLogs = await auditResp.json();
+      renderAuditTrail(auditLogs);
+
+    } catch (err) {
+      console.error('Failed to refresh dashboard:', err);
+    }
+  }
+
+  function renderReportsTable(reports) {
+    const tbody = document.getElementById('reportsTableBody');
+    tbody.innerHTML = reports.map(r => `
+      <tr style="border-bottom: 1px solid var(--border); hover: background: var(--surface2);">
+        <td style="padding: 12px; color: var(--text3); font-size: 10px;">${new Date(r.timestamp).toLocaleString()}</td>
+        <td style="padding: 12px; color: var(--text);">${r.username}</td>
+        <td style="padding: 12px;"><span class="badge badge-blue">${r.contentType}</span></td>
+        <td style="padding: 12px;"><span class="badge badge-${r.riskLevel}">${r.riskLevel}</span></td>
+        <td style="padding: 12px; font-weight: 700;">${r.riskScore}</td>
+        <td style="padding: 12px;"><span style="color: ${r.status === 'SUCCESS' ? 'var(--accent2)' : 'var(--critical)'}">${r.status}</span></td>
+        <td style="padding: 12px; text-align: right;">
+          <button class="tab-btn" onclick="viewHistoricalReport('${r._id}')" style="padding: 2px 6px; font-size: 10px;">View</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAuditTrail(logs) {
+    const container = document.getElementById('auditTrailList');
+    container.innerHTML = logs.map(l => `
+      <div style="padding: 12px; border-bottom: 1px solid var(--border); font-size: 11px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <strong style="color: var(--accent);">${l.action}</strong>
+          <span style="color: var(--text3);">${new Date(l.timestamp).toLocaleTimeString()}</span>
+        </div>
+        <div style="color: var(--text2);">${l.username}: ${l.details}</div>
+      </div>
+    `).join('');
+  }
+
+  window.viewHistoricalReport = async (id) => {
+    // Optionally fetch specific report if not in memory, for now let's just alert or log
+    console.log('Viewing report:', id);
+    alert('Detailed historical view implementation in progress. Report ID: ' + id);
+  };
+
+  document.getElementById('btnRefreshReports').addEventListener('click', refreshDashboard);
+
+  document.getElementById('btnExportCSV').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/analyses', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      const reports = await resp.json();
+      
+      let csv = 'Date,User,Type,Risk,Score,Status,Summary\n';
+      reports.forEach(r => {
+        csv += `"${new Date(r.timestamp).toISOString()}","${r.username}","${r.contentType}","${r.riskLevel}",${r.riskScore},"${r.status}","${(r.summary || '').replace(/"/g, '""')}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Security_Analysis_History_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      alert('Failed to export CSV');
+    }
+  });
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let selectedInputType = 'log';
+  let selectedFile = null;
+  let lastContent = '';
+  let riskChartInstance = null;
+  let levelChartInstance = null;
+
+  // ── Input Type Tabs ───────────────────────────────────────────────────────
+  document.querySelectorAll('.tab-btn[data-type]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn[data-type]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedInputType = btn.dataset.type;
+
+      const dropZone = document.getElementById('dropZone');
+      if (selectedInputType === 'file' || selectedInputType === 'log') {
+        dropZone.classList.add('visible');
+      } else {
+        dropZone.classList.remove('visible');
+      }
+    });
+  });
+
+  // ── File Upload ───────────────────────────────────────────────────────────
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const filePreview = document.getElementById('filePreview');
+  const fileName = document.getElementById('fileName');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    selectedFile = file;
+    fileName.textContent = file.name;
+    dropZone.style.display = 'none';
+    filePreview.classList.add('visible');
+
+    // Auto-read text files into textarea for preview
+    if (file.name.endsWith('.log') || file.name.endsWith('.txt')) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('contentInput').value = e.target.result;
+        lastContent = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  document.getElementById('removeFile').addEventListener('click', () => {
+    selectedFile = null;
+    fileInput.value = '';
+    dropZone.style.display = '';
+    filePreview.classList.remove('visible');
+    fileName.textContent = '';
+  });
+
+
+
+  // ── Analyze ───────────────────────────────────────────────────────────────
+  document.getElementById('analyzeBtn').addEventListener('click', runAnalysis);
+
+  async function runAnalysis() {
+    const content = document.getElementById('contentInput').value.trim();
+    const btn = document.getElementById('analyzeBtn');
+
+    if (!content && !selectedFile) {
+      alert('Please enter content or upload a file to analyze.');
+      return;
+    }
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      let response;
+
+      if (selectedFile) {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        formData.append('input_type', selectedInputType);
+        formData.append('mask', document.getElementById('optMask').checked);
+        formData.append('block_high_risk', document.getElementById('optBlock').checked);
+        formData.append('log_analysis', document.getElementById('optLogAnalysis').checked);
+
+        response = await fetch('/analyze', { 
+          method: 'POST', 
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          body: formData 
+        });
+      } else {
+        response = await fetch('/analyze', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            input_type: selectedInputType,
+            content,
+            options: {
+              mask: document.getElementById('optMask').checked,
+              block_high_risk: document.getElementById('optBlock').checked,
+              log_analysis: document.getElementById('optLogAnalysis').checked,
+            }
+          })
+        });
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        const errData = await response.json();
+        alert(`Auth Error: ${errData.error}`);
+        if (response.status === 401) {
+          localStorage.removeItem('token');
+          window.location.reload();
+        }
+        return;
+      }
+
+      const data = await response.json();
+      lastContent = content;
+      lastResultData = data; // Store for download
+      renderResults(data, content);
+      document.getElementById('downloadBtn').style.display = 'inline-block';
+
+    } catch (err) {
+      showError('Connection failed. Is the server running on port 3000?');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('resultsContent').classList.add('visible');
+    document.getElementById('summaryText').textContent = msg;
+    document.getElementById('riskLevelText').textContent = 'ERROR';
+    document.getElementById('riskBanner').className = 'risk-banner high';
+  }
+
+  // ── Render Results ────────────────────────────────────────────────────────
+  function renderResults(data, rawContent) {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('resultsContent').classList.add('visible');
+
+    // Request ID
+    document.getElementById('requestIdBadge').textContent = data.requestId ? `#${data.requestId.slice(0, 8)}` : '';
+
+    // Risk Banner
+    const riskBanner = document.getElementById('riskBanner');
+    riskBanner.className = `risk-banner ${data.riskLevel || 'safe'}`;
+
+    const riskColors = { critical: '#ff2d55', high: '#ff6b35', medium: '#ffb800', low: '#4cd964', safe: '#34c759' };
+    const color = riskColors[data.riskLevel] || '#34c759';
+    document.getElementById('riskLevelText').textContent = (data.riskLevel || 'safe').toUpperCase();
+    document.getElementById('riskLevelText').style.color = color;
+    document.getElementById('riskScoreText').textContent = data.riskScore ?? 0;
+    document.getElementById('riskScoreText').style.color = color;
+    document.getElementById('contentTypeText').textContent = `Input type: ${data.contentType || '—'} · Score: ${data.riskScore}/20`;
+
+    // Action Banner
+    const actionBanner = document.getElementById('actionBanner');
+    if (data.action) {
+      actionBanner.style.display = 'flex';
+      const icons = { blocked: '🚫', masked: '🔒', mask_and_warn: '⚠️', allowed: '✅', flag: '🏳️' };
+      actionBanner.textContent = `${icons[data.action] || 'ℹ️'} Policy Action: ${data.action.toUpperCase().replace(/_/g,' ')}`;
+      actionBanner.className = `action-banner ${data.blocked ? 'blocked' : data.masked ? 'masked' : 'allowed'}`;
+    }
+
+    // Summary
+    document.getElementById('summaryText').textContent = data.summary || '—';
+
+    // Stats
+    document.getElementById('statLines').textContent = data.logStats?.totalLines ?? '—';
+    document.getElementById('statErrors').textContent = data.logStats?.errors ?? '—';
+    document.getElementById('statWarnings').textContent = data.logStats?.warnings ?? '—';
+    document.getElementById('statFindings').textContent = data.findings?.length ?? 0;
+
+    // Breakdown
+    const bd = data.riskBreakdown || {};
+    document.getElementById('bdCritical').textContent = bd.critical ?? 0;
+    document.getElementById('bdHigh').textContent = bd.high ?? 0;
+    document.getElementById('bdMedium').textContent = bd.medium ?? 0;
+    document.getElementById('bdLow').textContent = bd.low ?? 0;
+
+    // Findings
+    const findingsList = document.getElementById('findingsList');
+    findingsList.innerHTML = '';
+    if (data.findings?.length) {
+      data.findings.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'finding-item';
+        el.innerHTML = `
+          <span class="finding-risk ${f.risk}">${f.risk}</span>
+          <div class="finding-info">
+            <div class="finding-type">${f.type?.replace(/_/g,' ') || '—'}</div>
+            <div class="finding-desc">${f.description || ''}</div>
+            ${f.value ? `<div class="finding-value">${f.value}</div>` : ''}
+          </div>
+          <span class="finding-line">L${f.line || '?'}</span>
+        `;
+        findingsList.appendChild(el);
+      });
+    } else {
+      findingsList.innerHTML = '<div style="padding:12px; color:var(--text3); font-size:12px;">✅ No security findings detected</div>';
+    }
+
+    // Log Viewer
+    if (rawContent && (data.contentType === 'log' || selectedInputType === 'log' || selectedInputType === 'text')) {
+      const logSection = document.getElementById('logViewerSection');
+      logSection.style.display = 'block';
+      renderLogViewer(rawContent, data.findings || []);
+    }
+
+    // Insights
+    const insightsList = document.getElementById('insightsList');
+    insightsList.innerHTML = '';
+    const insights = data.insights || [];
+    insights.forEach(ins => {
+      const el = document.createElement('div');
+      el.className = 'insight-item';
+      el.textContent = ins;
+      insightsList.appendChild(el);
+    });
+    if (!insights.length) {
+      insightsList.innerHTML = '<div style="color:var(--text3); font-size:12px;">No additional insights</div>';
+    }
+
+    // Recommendations
+    if (data.recommendations?.length) {
+      document.getElementById('recsSection').style.display = '';
+      const recsList = document.getElementById('recsList');
+      recsList.innerHTML = '';
+      data.recommendations.forEach(r => {
+        const el = document.createElement('div');
+        el.className = 'rec-item';
+        el.style.marginBottom = '6px';
+        el.textContent = r;
+        recsList.appendChild(el);
+      });
+    }
+
+    // Compliance
+    if (data.complianceFlags?.length) {
+      document.getElementById('complianceSection').style.display = '';
+      const tags = document.getElementById('complianceTags');
+      tags.innerHTML = data.complianceFlags.map(f => `<span class="compliance-tag">⚠️ ${f}</span>`).join('');
+    }
+
+    // Meta
+    document.getElementById('metaTime').textContent = `${data.meta?.processingTimeMs ?? '—'}ms`;
+    document.getElementById('metaAI').textContent = data.meta?.aiEnabled ? 'Claude AI' : 'Rule-based';
+    document.getElementById('metaDate').textContent = new Date().toLocaleTimeString();
+
+    // Update Charts
+    updateCharts(data);
+  }
+
+  function updateCharts(data) {
+    const riskCtx = document.getElementById('riskChart').getContext('2d');
+    const levelCtx = document.getElementById('levelChart').getContext('2d');
+
+    const riskData = data.riskBreakdown || {};
+    const levelData = data.logStats || {};
+
+    // Risk Chart (Doughnut)
+    if (riskChartInstance) riskChartInstance.destroy();
+    riskChartInstance = new Chart(riskCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Critical', 'High', 'Medium', 'Low'],
+        datasets: [{
+          data: [riskData.critical || 0, riskData.high || 0, riskData.medium || 0, riskData.low || 0],
+          backgroundColor: ['#ff2d55', '#ff6b35', '#ffb800', '#4cd964'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        cutout: '70%'
+      }
+    });
+
+    // Level Chart (Bar)
+    if (levelChartInstance) levelChartInstance.destroy();
+    levelChartInstance = new Chart(levelCtx, {
+      type: 'bar',
+      data: {
+        labels: ['ERR', 'WRN', 'INF', 'DBG'],
+        datasets: [{
+          data: [levelData.errors || 0, levelData.warnings || 0, levelData.info || 0, levelData.debug || 0],
+          backgroundColor: ['#ff2d55', '#ffb800', '#0080ff', '#8b949e'],
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { 
+            beginAtZero: true, 
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            ticks: { color: '#484f58', font: { size: 9 } }
+          },
+          x: { 
+            grid: { display: false },
+            ticks: { color: '#8b949e', font: { size: 9 } }
+          }
+        }
+      }
+    });
+  }
+
+  function renderLogViewer(content, findings) {
+    const lines = content.split('\n');
+    const riskMap = {};
+    findings.forEach(f => {
+      if (!riskMap[f.line] || getPriority(f.risk) > getPriority(riskMap[f.line])) {
+        riskMap[f.line] = f.risk;
+      }
+    });
+
+    const container = document.getElementById('logViewerContent');
+    container.innerHTML = '';
+
+    lines.forEach((line, idx) => {
+      const lineNum = idx + 1;
+      const risk = riskMap[lineNum];
+      const div = document.createElement('div');
+      div.className = `log-line${risk ? ` highlighted-${risk}` : ''}`;
+      div.innerHTML = `
+        <span class="log-num">${lineNum}</span>
+        <span class="log-text">${escapeHtml(line) || ' '}</span>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function getPriority(risk) {
+    return { critical: 4, high: 3, medium: 2, low: 1, safe: 0 }[risk] || 0;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Report Download ──────────────────────────────────────────────────────
+  let lastResultData = null;
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!lastResultData) return;
+
+    const d = lastResultData;
+    const timestamp = new Date().toLocaleString();
+    
+    let report = `==========================================================
+AI SECURE DATA INTELLIGENCE PLATFORM - SECURITY REPORT
+==========================================================
+Generated: ${timestamp}
+Request ID: ${d.requestId || 'N/A'}
+Input Type: ${d.contentType || 'unknown'}
+----------------------------------------------------------
+
+[ OVERALL RISK: ${ (d.riskLevel || 'SAFE').toUpperCase() } ]
+Risk Score: ${d.riskScore || 0} / 20
+Policy Action: ${ (d.action || 'allowed').toUpperCase() }
+Blocked: ${d.blocked ? 'YES' : 'NO'}
+
+----------------------------------------------------------
+SUMMARY:
+${d.summary || 'No summary available.'}
+
+----------------------------------------------------------
+SECURITY FINDINGS (${d.findings ? d.findings.length : 0}):
+`;
+
+    if (d.findings && d.findings.length > 0) {
+      d.findings.forEach(f => {
+        report += `
+[${f.risk.toUpperCase()}] ${f.type.replace(/_/g, ' ')} (Line ${f.line || '?'})
+Description: ${f.description}
+Value: ${f.value}
+`;
+      });
+    } else {
+      report += `\nNo specific security findings detected.\n`;
+    }
+
+    if (d.insights && d.insights.length > 0) {
+      report += `\n----------------------------------------------------------\nSECURITY INSIGHTS:\n`;
+      d.insights.forEach(ins => report += `- ${ins}\n`);
+    }
+
+    if (d.recommendations && d.recommendations.length > 0) {
+      report += `\n----------------------------------------------------------\nRECOMMENDATIONS:\n`;
+      d.recommendations.forEach(rec => report += `- ${rec}\n`);
+    }
+
+    if (d.complianceFlags && d.complianceFlags.length > 0) {
+      report += `\n----------------------------------------------------------\nCOMPLIANCE FLAGS:\n`;
+      d.complianceFlags.forEach(flag => report += `[!] Potential ${flag} non-compliance\n`);
+    }
+
+    report += `\n----------------------------------------------------------\nEND OF REPORT\n==========================================================`;
+
+    // Trigger download
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Security_Report_${ (d.requestId || 'log').slice(0,8) }.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // ── Tab Switching ────────────────────────────────────────────────────────
+  document.getElementById('tabScanner').addEventListener('click', () => {
+    document.getElementById('tabScanner').classList.add('active');
+    document.getElementById('tabDashboard').classList.remove('active');
+    document.getElementById('scannerView').style.display = 'block';
+    document.getElementById('dashboardView').style.display = 'none';
+  });
+
+  document.getElementById('tabDashboard').addEventListener('click', () => {
+    document.getElementById('tabDashboard').classList.add('active');
+    document.getElementById('tabScanner').classList.remove('active');
+    document.getElementById('dashboardView').style.display = 'block';
+    document.getElementById('scannerView').style.display = 'none';
+    refreshDashboard();
+  });
+
+  // ── Dashboard Data ────────────────────────────────────────────────────────
+  async function refreshDashboard() {
+    try {
+      const headers = { 'Authorization': `Bearer ${authToken}` };
+      
+      // Fetch Stats
+      const statsResp = await fetch('/api/stats', { headers });
+      const stats = await statsResp.json();
+      document.getElementById('statsTotal').textContent = stats.totalAnalyses || 0;
+      document.getElementById('statsBlocked').textContent = stats.blockedAnalyses || 0;
+      document.getElementById('statsCritical').textContent = stats.criticalRisks || 0;
+      document.getElementById('statsUsers').textContent = stats.uniqueUsers || 0;
+
+      // Fetch Reports
+      const reportsResp = await fetch('/api/analyses', { headers });
+      const reports = await reportsResp.json();
+      renderReportsTable(reports);
+
+      // Fetch Audit Trail
+      const auditResp = await fetch('/api/audit-trail', { headers });
+      const auditLogs = await auditResp.json();
+      renderAuditTrail(auditLogs);
+
+    } catch (err) {
+      console.error('Failed to refresh dashboard:', err);
+    }
+  }
+
+  function renderReportsTable(reports) {
+    const tbody = document.getElementById('reportsTableBody');
+    if (!reports.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:20px; text-align:center; color:var(--text3);">No reports found</td></tr>';
+      return;
+    }
+    tbody.innerHTML = reports.map(r => `
+      <tr style="border-bottom: 1px solid var(--border);">
+        <td style="padding: 12px; color: var(--text3); font-size: 10px;">${new Date(r.timestamp).toLocaleString()}</td>
+        <td style="padding: 12px; color: var(--text);">${r.username}</td>
+        <td style="padding: 12px;"><span class="badge badge-blue">${r.contentType}</span></td>
+        <td style="padding: 12px;"><span class="badge badge-${r.riskLevel}">${r.riskLevel}</span></td>
+        <td style="padding: 12px; font-weight: 700;">${r.riskScore}</td>
+        <td style="padding: 12px;"><span style="color: ${r.status === 'SUCCESS' ? 'var(--accent2)' : 'var(--critical)'}">${r.status}</span></td>
+        <td style="padding: 12px; text-align: right;">
+          <button class="tab-btn" onclick="alert('Analysis ID: ${r._id}')" style="padding: 2px 6px; font-size: 10px;">Detail</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAuditTrail(logs) {
+    const container = document.getElementById('auditTrailList');
+    if (!logs.length) {
+      container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text3);">Empty trail</div>';
+      return;
+    }
+    container.innerHTML = logs.map(l => `
+      <div style="padding: 12px; border-bottom: 1px solid var(--border); font-size: 11px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <strong style="color: var(--accent);">${l.action}</strong>
+          <span style="color: var(--text3);">${new Date(l.timestamp).toLocaleTimeString()}</span>
+        </div>
+        <div style="color: var(--text2);">${l.username}: ${l.details}</div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('btnRefreshReports').addEventListener('click', refreshDashboard);
+
+  document.getElementById('btnExportCSV').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/analyses', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      const reports = await resp.json();
+      
+      let csv = 'Date,User,Type,Risk,Score,Status,Summary\n';
+      reports.forEach(r => {
+        csv += `"${new Date(r.timestamp).toISOString()}","${r.username}","${r.contentType}","${r.riskLevel}",${r.riskScore},"${r.status}","${(r.summary || '').replace(/"/g, '""')}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Security_Analysis_History_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      alert('Failed to export CSV');
+    }
+  });
+
+  document.getElementById('dbSearch').addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('#reportsTableBody tr');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+
+  // ── Invite System Logic ──────────────────────────────────────────────────
+  let activeInviteToken = null;
+
+  async function checkInvite() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('invite');
+    if (token) {
+      activeInviteToken = token;
+      try {
+        const resp = await fetch(`/api/invites/${token}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          document.body.classList.add('unauthenticated'); // Blur background
+          document.getElementById('loginOverlay').style.display = 'none';
+          document.getElementById('inviteOverlay').style.display = 'flex';
+          document.getElementById('inviteEmailText').textContent = data.email;
+          document.getElementById('inviteRoleDisplay').value = data.role;
+        } else {
+          alert('This invitation is invalid or has expired.');
+          window.location.href = '/';
+        }
+      } catch (err) {
+        console.error('Invite check failed:', err);
+      }
+    }
+  }
+
+  document.getElementById('btnAcceptInvite').addEventListener('click', async () => {
+    const username = document.getElementById('inviteUsername').value;
+    const password = document.getElementById('invitePassword').value;
+    const errorEl = document.getElementById('inviteError');
+
+    if (!username || !password) {
+      errorEl.textContent = 'Please provide both username and password.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      const resp = await fetch('/api/invites/accept', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: activeInviteToken, username, password })
+      });
+      const data = await resp.json();
+
+      if (resp.ok) {
+        alert('Welcome! Your account has been created. Please log in.');
+        window.location.href = '/';
+      } else {
+        errorEl.textContent = data.error || 'Failed to create account.';
+        errorEl.style.display = 'block';
+      }
+    } catch (err) {
+      errorEl.textContent = 'Network error.';
+      errorEl.style.display = 'block';
+    }
+  });
+
+  // Admin: Toggle Invite Form
+  document.getElementById('btnInviteUserUI')?.addEventListener('click', () => {
+    document.getElementById('inviteForm').style.display = 'block';
+  });
+
+  document.getElementById('btnCancelInvite')?.addEventListener('click', () => {
+    document.getElementById('inviteForm').style.display = 'none';
+  });
+
+  document.getElementById('btnSendInvite')?.addEventListener('click', async () => {
+    const email = document.getElementById('inviteEmail').value;
+    const role = document.getElementById('inviteRole').value;
+    const msgEl = document.getElementById('inviteMsg');
+
+    if (!email) return alert('Email required');
+
+    try {
+      const resp = await fetch('/api/invites', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ email, role })
+      });
+      const data = await resp.json();
+
+      if (resp.ok) {
+        msgEl.innerHTML = `<span style="color: var(--accent2);">✅ Invite sent to ${email}!</span><br/><span style="font-size: 9px; color: var(--text3);">Invitation Link (Copy this if email fails): <a href="${data.inviteLink}" target="_blank" style="color: var(--accent);">${data.inviteLink}</a></span>`;
+        document.getElementById('inviteEmail').value = '';
+      } else {
+        msgEl.innerHTML = `<span style="color: var(--critical);">❌ Error: ${data.error}</span>`;
+      }
+    } catch (err) {
+      msgEl.innerHTML = `<span style="color: var(--critical);">❌ Network error</span>`;
+    }
+  });
+
+  // Call checkInvite on load
+  checkInvite();
+</script>
+</body>
+</html>
